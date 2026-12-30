@@ -1,0 +1,29 @@
+const C={Career:"#6756df",Architecture:"#2476d4",AI:"#a045be",Leadership:"#cf8a17",Fitness:"#169a76",Finance:"#e09127",Family:"#d64d86",Habits:"#0899a3",Wellbeing:"#7283b7"};
+const M=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const R=M.map(m=>m+" goals");
+const $=s=>document.querySelector(s), E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const id=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random();
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=d=>new Date(d+"T12:00:00"), clamp=d=>d<"2027-01-01"?"2027-01-01":d>"2027-12-31"?"2027-12-31":d;
+const today=()=>clamp(iso(new Date())), mo=d=>Number(d.slice(5,7))-1, qt=d=>Math.floor(mo(d)/3)+1;
+const fmt=d=>parse(d).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const dur=m=>Math.floor(m/60)+"h "+Math.round(m%60)+"m", clock=ms=>[Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,"0")).join(":");
+const pct=(a,b)=>b?Math.round(a/b*100):0, dnum=d=>Math.round((Date.UTC(2027,mo(d),+d.slice(8))-Date.UTC(2027,0,1))/86400000)+1;
+const mr=m=>[iso(new Date(2027,m,1)),iso(new Date(2027,m+1,0))], qr=q=>[iso(new Date(2027,(q-1)*3,1)),iso(new Date(2027,q*3,0))];
+function wr(d){let a=parse(d);a.setDate(a.getDate()-(a.getDay()+6)%7);let b=new Date(a);b.setDate(b.getDate()+6);return [clamp(iso(a)),clamp(iso(b))]}
+function seed(){return {schemaVersion:1,goals:[],tasks:[],sessions:[],timer:null,habits:[],habitLogs:{},journal:{},records:[],reviews:{},theme:"light",busy:false,modifiedAt:0};}
+const KEY="life-os-2027-v1";let state,revision=0,dirty=false,conflict=null,busySync=false,saveDelay,view="home",date=today(),month=mo(date),quarter=qt(date),filter="All",installEvent;
+try{state=JSON.parse(Android.readState()||"null")||seed();}catch{state=seed();}
+function status(v){$("#sync").textContent=v}function toast(v){let x=$("#toast");x.textContent=v;x.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>x.style.display="none",3500)}
+function saveLocal(){try{if(!Android.writeState(JSON.stringify(state)))throw Error("Save failed");status("Saved on device");}catch{toast("Device storage error; export a backup.");}}
+function change(){state.modifiedAt=Date.now();saveLocal();draw();}
+function sync(){status("Saved on device");}
+function nativeRefresh(){try{let s=JSON.parse(Android.readState()||"null");if(s){state=s;draw();status("Saved on device");}}catch{}}
+const tasks=(a,b=a)=>state.tasks.filter(t=>t.date>=a&&t.date<=b), task=id=>state.tasks.find(t=>t.id===id);
+const stats=ts=>({done:ts.filter(t=>t.status==="Completed").length,total:ts.filter(t=>t.status!=="Skipped").length,get p(){return pct(this.done,this.total)}});
+const mins=(a,b,c)=>state.sessions.filter(s=>s.date>=a&&s.date<=b&&(!c||c===s.category)).reduce((x,s)=>x+s.durationMs/60000,0), taskMins=id=>state.sessions.filter(s=>s.taskId===id).reduce((x,s)=>x+s.durationMs/60000,0);
+function elapsed(){let t=state.timer;return t?Math.max(0,t.acc+(t.started?Date.now()-t.started:0)):0;}
+function timer(t){if(state.timer){toast("Stop the current timer first.");return;}state.timer={taskId:t.id,title:t.title,category:t.category,date:t.date,start:Date.now(),started:Date.now(),acc:0};if(t.status==="Pending")t.status="In progress";change();}
+function stop(){let t=state.timer;if(!t)return;state.sessions.push({id:id(),taskId:t.taskId,title:t.title,category:t.category,date:t.date,start:t.start,end:Date.now(),durationMs:elapsed(),notes:""});state.timer=null;change();toast("Session saved");}
+function getFile(name,data,mime){Android.exportFile(name,data,mime); }
+const csv=r=>r.map(a=>a.map(x=>'"'+String(x??"").replaceAll('"','""')+'"').join(",")).join("\r\n");

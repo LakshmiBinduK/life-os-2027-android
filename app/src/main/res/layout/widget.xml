@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/widget_bg">
+  <TextView android:id="@+id/widget_header" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Life OS · Today" android:textSize="18sp" android:textColor="#FFFFFF" android:textStyle="bold" android:paddingBottom="8dp"/>
+  <TextView android:id="@+id/widget_summary" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#C9D4FF" android:textSize="13sp" android:paddingBottom="6dp"/>
+  <ListView android:id="@+id/widget_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="#35446D" android:dividerHeight="1dp"/>
+  <TextView android:id="@+id/widget_empty" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:textColor="#DDE7FF" android:text="No tasks today. Tap header to open."/>
+</LinearLayout>
