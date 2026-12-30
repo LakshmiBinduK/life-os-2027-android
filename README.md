@@ -15,3 +15,6 @@ GitHub Actions runs Gradle assembleDebug and uploads the APK in a ZIP artifact. 
 - Task-specific audible alarms with optional independent alert time, native alarm volume, vibration, 5-minute snooze, dismiss, 2-minute automatic stop, one-minute test, and exact-alarm permission guidance. If exact alarms are unavailable, Android may delay the fallback notification.
 - Drag task cards by the handle to reorder within a day; moving to the top promotes the task to High. The widget mirrors the priority order.
 - Daily planner no longer includes the daily reflection card; existing journal data remains available.
+
+## Version 1.2
+Multi-year planning: select any valid calendar date and change the planning year on dashboard/month/quarter/year. Navigate across year boundaries. Recurring tasks can have a custom end date across years. Existing 2027 plans, reviews and data remain compatible. Annual goal year is derived from its due date.

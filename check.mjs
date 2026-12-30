@@ -23,3 +23,21 @@ assert.equal(run('alarmTime({time:"08:00",alarmTime:"07:50"})'),"07:50");
 run('go("day")');assert.ok(!el("#content").innerHTML.includes("Daily reflection"));
 run('go("settings")');assert.ok(el("#content").innerHTML.includes("Test in 1 minute"));
 console.log("PASS: alarm settings, old reminder compatibility, priority ordering, promotion, persistence, reflection removal");
+
+assert.equal(run('today()'),run('iso(new Date())'));
+run('setDate("2026-12-30")');assert.equal(run('date'),"2026-12-30");assert.equal(run('planningYear'),2026);
+run('setDate("2026-12-31");shift(1)');assert.equal(run('date'),"2027-01-01");assert.equal(run('planningYear'),2027);
+run('setMonth(-1)');assert.equal(run('date'),"2026-12-01");run('setMonth(12)');assert.equal(run('date'),"2027-01-01");
+run('setDate("2028-02-29");setYear(2027)');assert.equal(run('date'),"2027-02-28");
+run('setDate("2028-02-29")');assert.equal(run('mr(1)[1]'),"2028-02-29");assert.equal(run('yearDays(planningYear)'),366);assert.equal(run('dnum(date)'),60);
+assert.equal(run('wr("2027-01-01").join("|")'),"2026-12-28|2027-01-03");
+assert.equal(run('makeOccurrences({id:"a",date:"2026-12-30"},"Daily","2027-01-02").map(t=>t.date).join(",")'),"2026-12-30,2026-12-31,2027-01-01,2027-01-02");
+assert.equal(run('makeOccurrences({id:"a",date:"2028-12-30"},"Daily","").length'),2);
+assert.throws(()=>run('makeOccurrences({id:"a",date:"2027-01-02"},"Daily","2027-01-01")'));
+assert.equal(run('valid({schemaVersion:1,tasks:[{id:"a",title:"Current",date:"2026-12-30",category:"Career"},{id:"b",title:"Future",date:"2031-01-01",category:"Career"}],goals:[{id:"g",title:"Goal",category:"Career",period:"year",due:"2031-12-31"}]}).tasks.length'),2);
+assert.throws(()=>run('valid({schemaVersion:1,tasks:[{id:"a",title:"Invalid",date:"2027-02-29",category:"Career"}],goals:[]})'));
+run('state.goals=[{id:"g1",title:"GOAL 2026 ONLY",category:"Career",due:"2026-12-31",period:"year",progress:20},{id:"g2",title:"GOAL 2027 ONLY",category:"Career",due:"2027-12-31",period:"year",progress:60}];state.reviews["year"]="Original review";setDate("2026-12-30");go("year")');
+assert.ok(el("#content").innerHTML.includes("GOAL 2026 ONLY"));assert.ok(!el("#content").innerHTML.includes("GOAL 2027 ONLY"));assert.equal(run('reviewKey("year")'),"2026-year");
+run('setYear(2027)');assert.ok(el("#content").innerHTML.includes("GOAL 2027 ONLY"));assert.ok(!el("#content").innerHTML.includes("GOAL 2026 ONLY"));assert.ok(el("#content").innerHTML.includes("Original review"));assert.equal(run('reviewKey("year")'),"year");
+for(const y of [2026,2027,2032]){run('setDate("'+y+'-12-30")');for(const page of ['home','day','week','month','quarter','year','career','fitness','family','finance','habits','journal','reports','settings']){run('go('+JSON.stringify(page)+')');assert.ok(el("#content").innerHTML.length>0,page+" "+y);assert.ok(!el("#content").innerHTML.includes('min="2027-01-01"'));}}
+console.log("PASS: multi-year date selection, leap years, cross-year navigation and recurrence, imports, year-specific goals, reviews and 14 views across years");

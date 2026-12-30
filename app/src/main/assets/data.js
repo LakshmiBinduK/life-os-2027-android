@@ -3,16 +3,21 @@ const M=["January","February","March","April","May","June","July","August","Sept
 const R=M.map(m=>m+" goals");
 const $=s=>document.querySelector(s), E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const id=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random();
-const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const parse=d=>new Date(d+"T12:00:00"), clamp=d=>d<"2027-01-01"?"2027-01-01":d>"2027-12-31"?"2027-12-31":d;
-const today=()=>clamp(iso(new Date())), mo=d=>Number(d.slice(5,7))-1, qt=d=>Math.floor(mo(d)/3)+1;
+const iso=d=>String(d.getFullYear()).padStart(4,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=d=>new Date(d+"T12:00:00"), yearOf=d=>Number(String(d).slice(0,4));
+const dateOf=(y,m,day=1)=>{let d=new Date(2000,0,1,12);d.setFullYear(y,m,day);return d};
+const dateOk=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&yearOf(d)>0&&!isNaN(parse(d))&&iso(parse(d))===d;
+const today=()=>iso(new Date()),mo=d=>Number(d.slice(5,7))-1,qt=d=>Math.floor(mo(d)/3)+1;
 const fmt=d=>parse(d).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 const dur=m=>Math.floor(m/60)+"h "+Math.round(m%60)+"m", clock=ms=>[Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,"0")).join(":");
-const pct=(a,b)=>b?Math.round(a/b*100):0, dnum=d=>Math.round((Date.UTC(2027,mo(d),+d.slice(8))-Date.UTC(2027,0,1))/86400000)+1;
-const mr=m=>[iso(new Date(2027,m,1)),iso(new Date(2027,m+1,0))], qr=q=>[iso(new Date(2027,(q-1)*3,1)),iso(new Date(2027,q*3,0))];
-function wr(d){let a=parse(d);a.setDate(a.getDate()-(a.getDay()+6)%7);let b=new Date(a);b.setDate(b.getDate()+6);return [clamp(iso(a)),clamp(iso(b))]}
+const pct=(a,b)=>b?Math.round(a/b*100):0,dnum=d=>Math.round((parse(d)-dateOf(yearOf(d),0,1))/86400000)+1;
+const yearDays=y=>(y%4===0&&(y%100!==0||y%400===0)?366:365);
+const mr=(m,y=planningYear)=>[iso(dateOf(y,m,1)),iso(dateOf(y,m+1,0))],qr=(q,y=planningYear)=>[iso(dateOf(y,(q-1)*3,1)),iso(dateOf(y,q*3,0))],yr=(y=planningYear)=>[iso(dateOf(y,0,1)),iso(dateOf(y,11,31))];
+const goalYear=g=>dateOk(g.due)?yearOf(g.due):2027;
+const reviewKey=k=>planningYear===2027?k:planningYear+"-"+k;
+function wr(d){let a=parse(d);a.setDate(a.getDate()-(a.getDay()+6)%7);let b=new Date(a);b.setDate(b.getDate()+6);return [iso(a),iso(b)]}
 function seed(){return {schemaVersion:1,goals:[],tasks:[],sessions:[],timer:null,habits:[],habitLogs:{},journal:{},records:[],reviews:{},theme:"light",busy:false,modifiedAt:0};}
-const KEY="life-os-2027-v1";let state,revision=0,dirty=false,conflict=null,busySync=false,saveDelay,view="home",date=today(),month=mo(date),quarter=qt(date),filter="All",installEvent;
+const KEY="life-os-2027-v1";let state,revision=0,dirty=false,conflict=null,busySync=false,saveDelay,view="home",date=today(),planningYear=yearOf(date),month=mo(date),quarter=qt(date),filter="All",installEvent;
 try{state=JSON.parse(Android.readState()||"null")||seed();}catch{state=seed();}
 function status(v){$("#sync").textContent=v}function toast(v){let x=$("#toast");x.textContent=v;x.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>x.style.display="none",3500)}
 function saveLocal(){try{if(!Android.writeState(JSON.stringify(state)))throw Error("Save failed");status("Saved on device");}catch{toast("Device storage error; export a backup.");}}
