@@ -53,6 +53,14 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public boolean writeState(String data){boolean ok=Store.write(MainActivity.this,data);if(ok)runOnUiThread(()->{AgendaWidget.refresh(MainActivity.this);ReminderReceiver.schedule(MainActivity.this);});return ok;}
         @JavascriptInterface public void exportFile(String name,String data,String mime){runOnUiThread(()->{exportData=data;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType(mime);i.putExtra(Intent.EXTRA_TITLE,name);try{startActivityForResult(i,32);}catch(Exception e){exportData=null;}});}
         @JavascriptInterface public void requestNotifications(){runOnUiThread(()->{if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},33);else startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));});}
+        @JavascriptInterface public void testAlarm(){runOnUiThread(()->{
+            if(!ReminderReceiver.notifications(MainActivity.this)){Toast.makeText(MainActivity.this,"Enable notifications first, then test again.",Toast.LENGTH_LONG).show();requestNotifications();return;}
+            if(!ReminderReceiver.exact(MainActivity.this)){Toast.makeText(MainActivity.this,"Allow precise alarms, then test again.",Toast.LENGTH_LONG).show();alarmSettings();return;}
+            NotificationChannel ch=getSystemService(NotificationManager.class).getNotificationChannel(AlarmService.CHANNEL);
+            if(ch!=null&&ch.getImportance()==NotificationManager.IMPORTANCE_NONE){Toast.makeText(MainActivity.this,"Enable the Ringing alarms notification channel first.",Toast.LENGTH_LONG).show();requestNotifications();return;}
+            ReminderReceiver.startTest(MainActivity.this);Toast.makeText(MainActivity.this,"Test alarm set for one minute from now.",Toast.LENGTH_LONG).show();
+        });}
+        @JavascriptInterface public void cancelTestAlarm(){runOnUiThread(()->{ReminderReceiver.cancelTest(MainActivity.this);Toast.makeText(MainActivity.this,"Pending test alarm cancelled.",Toast.LENGTH_SHORT).show();});}
         @JavascriptInterface public void alarmSettings(){runOnUiThread(()->{if(Build.VERSION.SDK_INT>=31){try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}catch(Exception e){Toast.makeText(MainActivity.this,"Alarm settings unavailable",Toast.LENGTH_LONG).show();}}else Toast.makeText(MainActivity.this,"Exact alarms supported",Toast.LENGTH_SHORT).show();});}
     }
 }

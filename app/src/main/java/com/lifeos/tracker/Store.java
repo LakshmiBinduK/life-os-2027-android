@@ -24,10 +24,11 @@ final class Store {
         if(a!=null)for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null)result.add(o);}
         return result;
     }
+    private static int priority(JSONObject t){return "High".equals(t.optString("priority"))?0:"Low".equals(t.optString("priority"))?2:1;}
     static ArrayList<JSONObject> today(Context c){
         ArrayList<JSONObject> a=tasks(c);String d=LocalDate.now().toString();
         a.removeIf(t->!t.optString("date").equals(d));
-        a.sort(Comparator.comparing(t->t.optString("time","99:99").isEmpty()?"99:99":t.optString("time")));
+        a.sort(Comparator.comparingInt((JSONObject t)->priority(t)).thenComparingDouble(t->t.optDouble("rank",1e9)).thenComparing(t->t.optString("time").isEmpty()?"99:99":t.optString("time")).thenComparing(t->t.optString("id")));
         return a;
     }
     static synchronized boolean toggle(Context c,String id){

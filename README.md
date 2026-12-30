@@ -10,3 +10,8 @@ A local-first goal tracker for 2027. No personal plans or credentials are includ
 ## Build
 GitHub Actions runs Gradle assembleDebug and uploads the APK in a ZIP artifact. The debug APK is intended for personal testing. Export a backup before reinstalling; cloud builds can use different debug signing keys.
 
+
+## Version 1.1
+- Task-specific audible alarms with optional independent alert time, native alarm volume, vibration, 5-minute snooze, dismiss, 2-minute automatic stop, one-minute test, and exact-alarm permission guidance. If exact alarms are unavailable, Android may delay the fallback notification.
+- Drag task cards by the handle to reorder within a day; moving to the top promotes the task to High. The widget mirrors the priority order.
+- Daily planner no longer includes the daily reflection card; existing journal data remains available.
