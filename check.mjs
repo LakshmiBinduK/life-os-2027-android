@@ -1,6 +1,6 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import {webcrypto} from 'node:crypto';
 const els=new Map();let saved='',exported=null;const el=k=>{if(!els.has(k))els.set(k,{innerHTML:'',textContent:'',value:'',hidden:false,style:{},classList:{toggle(){}},showModal(){},close(){}});return els.get(k)};
-const ctx=vm.createContext({Android:{readState:()=>saved,writeState:s=>(saved=s,true),exportFile:(...a)=>{exported=a}},document:{querySelector:el,body:el('body'),addEventListener(){}},window:{},navigator:{},crypto:webcrypto,console,setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,scrollTo(){},confirm:()=>true,URL,Blob,Date,Math,JSON,FormData});
+const ctx=vm.createContext({Android:{readState:()=>saved,writeState:s=>(saved=s,true),exportFile:(...a)=>{exported=a}},document:{querySelector:el,querySelectorAll:()=>[],body:el('body'),addEventListener(){}},window:{},navigator:{},crypto:webcrypto,console,setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,scrollTo(){},confirm:()=>true,URL,Blob,Date,Math,JSON,FormData});
 const root='app/src/main/assets/';vm.runInContext(fs.readFileSync(root+'data.js','utf8')+'\n'+fs.readFileSync(root+'app.js','utf8'),ctx);
 const run=q=>vm.runInContext(q,ctx);
 assert.equal(run('state.tasks.length'),0);
@@ -52,3 +52,43 @@ assert.equal(run('makeOccurrences({id:"interval",date:"2027-01-01"},"Custom inte
 assert.equal(run('makeOccurrences({id:"weekly-interval",date:"2027-01-01"},"Custom interval","2027-01-20","",2,"Weeks").map(t=>t.date).join(",")'),"2027-01-01,2027-01-15");
 assert.throws(()=>run('makeOccurrences({id:"bad-dates",date:"2027-01-01"},"Selected dates","", "2027-01-02,not-a-date")'));
 console.log("PASS: selected calendar dates, yearly recurrence, custom day/week intervals and invalid-date rejection");
+
+
+// Shared task cards: real recorded + running time, independent completion, direct delete.
+run('state.tasks=[{id:"timed",title:"Study",date:"2027-01-02",category:"Career",time:"10:00",minutes:60,status:"Pending",priority:"High"},{id:"untimed",title:"Call",date:"2027-01-02",category:"Family",minutes:0,status:"Pending"},{id:"future",title:"Future",date:"2027-01-03",category:"Career",minutes:30,status:"Pending"}];state.sessions=[{id:"session",taskId:"timed",durationMs:38*60000,date:"2027-01-02",category:"Career"}];state.timers=[];setDate("2027-01-02");go("home")');
+assert.equal(run('durationInfo(task("timed")).percent'),63);
+assert.equal(run('durationInfo(task("untimed"))'),null);
+for(const view of ['home','day','week','career']){
+ run('go('+JSON.stringify(view)+')');
+ const html=el('#content').innerHTML;
+ assert.ok(html.includes('data-act="edit-task" data-id="timed"'),view);
+ assert.ok(html.includes('data-act="delete-task" data-id="timed"'),view);
+ assert.ok(html.includes('data-duration-task="timed"'),view);
+ assert.ok(html.includes('38m / 60 min · 63%'),view);
+ assert.ok(!html.includes('data-duration-task="untimed"'),view);
+}
+run('go("home")');assert.ok(el('#content').innerHTML.includes('data-act="delete-task" data-id="future"'));
+run('task("timed").status="Completed";change()');
+assert.equal(run('durationInfo(task("timed")).percent'),63);
+assert.ok(el('#content').innerHTML.includes('✓ Completed'));
+run('task("timed").status="Pending";change();timer(task("timed"));state.timers[0].acc=2*60000;state.timers[0].started=null;change()');
+assert.equal(run('durationInfo(task("timed")).percent'),66);
+assert.equal(run('durationInfo(task("timed")).timerStatus'),'Paused');
+assert.equal(run('state.sessions.length'),1);
+run('state.timers[0].started=Date.now()-60000');
+assert.ok(run('durationInfo(task("timed")).actual')>=41*60000);
+run('stop(state.timers[0].id);nativeRefresh()');
+assert.ok(run('durationInfo(task("timed")).actual')>=41*60000);
+run('state.sessions[0].durationMs=75*60000');
+assert.equal(run('durationInfo(task("timed")).fill'),100);
+assert.ok(run('durationInfo(task("timed")).percent')>100);
+ctx.confirm=()=>false;assert.equal(run('deleteTask(task("timed"))'),false);
+assert.ok(run('task("timed")'));
+ctx.confirm=()=>true;run('timer(task("timed"));state.timers[0].acc=60000;state.timers[0].started=null;change()');
+let before=run('state.sessions.length');
+assert.equal(run('deleteTask(task("timed"))'),true);
+assert.equal(run('!!task("timed")'),false);
+assert.equal(run('state.sessions.length'),before+1);
+assert.equal(run('state.timers.length'),0);
+assert.ok(!JSON.parse(saved).tasks.some(t=>t.id==="timed"));
+console.log("PASS: task card actions across views, no-duration tasks, real live progress, completion independence, persistence, overtime, confirmed deletion and timer history");

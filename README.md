@@ -32,3 +32,8 @@ Multi-year planning: select any valid calendar date and change the planning year
 - Recurrence options now include yearly schedules, custom intervals in days/weeks/months, and individually selected dates through the calendar date picker.
 - Selected-date recurrence creates task occurrences on the chosen dates and keeps them linked as a series for later edits.
 - Existing alarms, independent timers, drag-to-prioritise, multi-year date navigation and local backup/import remain supported.
+
+## Version 1.4
+- Task cards across the dashboard, upcoming tasks, daily and weekly views, and category views now have icon-only timer, alarm, edit and delete actions.
+- Time-based tasks show live actual duration against planned minutes, including paused/active timer time and saved sessions. Completion status remains independent of tracked time. Overruns retain actual time.
+- Direct task deletion confirms first and keeps recorded sessions, saving any active timer as a final session. Recurring tasks delete only the selected occurrence.
