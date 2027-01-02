@@ -37,3 +37,22 @@ Multi-year planning: select any valid calendar date and change the planning year
 - Task cards across the dashboard, upcoming tasks, daily and weekly views, and category views now have icon-only timer, alarm, edit and delete actions.
 - Time-based tasks show live actual duration against planned minutes, including paused/active timer time and saved sessions. Completion status remains independent of tracked time. Overruns retain actual time.
 - Direct task deletion confirms first and keeps recorded sessions, saving any active timer as a final session. Recurring tasks delete only the selected occurrence.
+
+## Knowledge Vault (v1.5)
+
+Use the Knowledge Vault navigation item to create nested folders, import and organize PDF, UTF-8 Markdown, DOCX and image documents, and read them offline. The Android file picker can select local files or compatible document providers such as Google Drive. Imported copies stay in the app; there is no Drive synchronization. PDF has page navigation, zoom, pan and last-page memory. DOCX is a simplified reading view with basic formatting, tables and embedded raster images, not a full Word editor. Markdown supports common formatting, code and tables. Export important vault files separately before uninstalling; the planner JSON export does not include the vault.
+
+## Stable APK signing (one-time setup)
+
+The application ID remains `com.lifeos.tracker`. Each CI run uses its increasing run number as the version code. Generate and privately back up a PKCS12 signing keystore (alias `scheduler`) on your own trusted computer:
+
+```powershell
+keytool -genkeypair -v -keystore scheduler-release.p12 -storetype PKCS12 -alias scheduler -keyalg RSA -keysize 2048 -validity 10000
+gh auth login
+[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path '.\scheduler-release.p12').Path)) | gh secret set SCHEDULER_KEYSTORE_B64
+gh secret set SCHEDULER_KEYSTORE_PASSWORD
+gh variable set SCHEDULER_REQUIRE_SIGNING --body true
+gh workflow run build-android.yml
+```
+
+Run the GitHub commands in the repository checkout, or add `--repo OWNER/REPO` to each applicable command. Enter the keystore password interactively; never share the password or keystore or commit either to Git. Save the original keystore and password securely; do not regenerate the key for each build. The workflow publishes a signed release when both secrets are configured. With mandatory signing enabled it fails rather than silently publishing a debug build if a secret is absent. Before installing the first permanently signed APK, export planner data and vault files: Android does not allow replacing a debug-signed app with an APK signed by a different key. Once the permanent APK is installed, subsequent builds using the same key and increasing version codes can retain app data via normal Android updates.

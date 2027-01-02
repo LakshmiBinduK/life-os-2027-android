@@ -1,4 +1,11 @@
 plugins { id 'com.android.application' }
+
+def keyPath = System.getenv('SCHEDULER_KEYSTORE_PATH')
+def signingPassword = System.getenv('SCHEDULER_KEYSTORE_PASSWORD')
+def permanentSigning = keyPath && signingPassword
+if ((keyPath || signingPassword) && !permanentSigning) {
+    throw new GradleException('Incomplete Scheduler signing configuration.')
+}
 android {
     namespace 'com.lifeos.tracker'
     compileSdk 35
@@ -6,9 +13,25 @@ android {
         applicationId 'com.lifeos.tracker'
         minSdk 26
         targetSdk 34
-        versionCode 5
-        versionName '1.4'
+        versionCode Integer.parseInt(System.getenv('SCHEDULER_VERSION_CODE') ?: '6')
+        versionName '1.5'
+    }
+    signingConfigs {
+        if (permanentSigning) {
+            permanent {
+                storeFile file(keyPath)
+                storePassword signingPassword
+                storeType 'PKCS12'
+                keyAlias 'scheduler'
+                keyPassword signingPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (permanentSigning) signingConfig signingConfigs.permanent
+            minifyEnabled false
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
-

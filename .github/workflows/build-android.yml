@@ -9,6 +9,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      SCHEDULER_VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -21,6 +23,11 @@ jobs:
           cache-disabled: true
       - name: Check dashboard logic
         run: node check.mjs
+      - name: Check document rendering
+        run: |
+          mkdir -p "$RUNNER_TEMP/vault-tests"
+          javac -d "$RUNNER_TEMP/vault-tests" app/src/main/java/com/lifeos/tracker/StudyDocument.java tests/StudyDocumentTest.java
+          java -cp "$RUNNER_TEMP/vault-tests" com.lifeos.tracker.StudyDocumentTest
       - name: Locate Android SDK
         run: |
           SDK="/usr/local/lib/android/sdk"
@@ -30,12 +37,33 @@ jobs:
           if [ ! -d "$SDK/platforms/android-35" ] || [ ! -d "$SDK/build-tools/35.0.0" ]; then
             "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           fi
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+      - name: Build APK
+        env:
+          SCHEDULER_KEYSTORE_B64: ${{ secrets.SCHEDULER_KEYSTORE_B64 }}
+          SCHEDULER_KEYSTORE_PASSWORD: ${{ secrets.SCHEDULER_KEYSTORE_PASSWORD }}
+          REQUIRE_SIGNING: ${{ vars.SCHEDULER_REQUIRE_SIGNING }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$SCHEDULER_KEYSTORE_B64" && -n "$SCHEDULER_KEYSTORE_PASSWORD" ]]; then
+            umask 077
+            export SCHEDULER_KEYSTORE_PATH="$RUNNER_TEMP/scheduler-release.p12"
+            trap 'rm -f "$SCHEDULER_KEYSTORE_PATH"' EXIT
+            printf '%s' "$SCHEDULER_KEYSTORE_B64" | base64 --decode > "$SCHEDULER_KEYSTORE_PATH"
+            unset SCHEDULER_KEYSTORE_B64
+            gradle --no-daemon assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk Scheduler.apk
+            echo "SIGNING_MODE=permanent" >> "$GITHUB_ENV"
+          elif [[ -n "$SCHEDULER_KEYSTORE_B64" || -n "$SCHEDULER_KEYSTORE_PASSWORD" || "$REQUIRE_SIGNING" == "true" ]]; then
+            echo "Permanent signing configuration is incomplete." >&2
+            exit 1
+          else
+            gradle --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk Scheduler.apk
+            echo "SIGNING_MODE=temporary-debug" >> "$GITHUB_ENV"
+          fi
       - name: Verify APK signature
         run: |
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Scheduler.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Scheduler.apk | tee Scheduler.apk.signing.txt
           sha256sum Scheduler.apk > Scheduler.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
@@ -43,8 +71,16 @@ jobs:
           path: |
             Scheduler.apk
             Scheduler.apk.sha256
-      - name: Publish installable testing APK
+            Scheduler.apk.signing.txt
+      - name: Publish installable APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "android-build-${{ github.run_number }}-${{ github.run_attempt }}" Scheduler.apk Scheduler.apk.sha256 --target "$GITHUB_SHA" --title "Scheduler Android build ${{ github.run_number }}" --notes "Debug-signed APK for personal testing. Back up your data before reinstalling. No personal plan is bundled."
+          if [[ "$SIGNING_MODE" == "permanent" ]]; then
+            NOTES="Permanently signed APK. Future builds using the same private key and higher version code can update in place. A previous debug-signed installation may require one-time migration. No personal plan is bundled."
+            TITLE="Scheduler Android build ${{ github.run_number }} (signed)"
+          else
+            NOTES="Temporary debug-signed APK for testing only. Not guaranteed to update an existing installation. Back up planner data and export vault files before reinstalling. No personal plan is bundled."
+            TITLE="Scheduler Android build ${{ github.run_number }} (testing)"
+          fi
+          gh release create "android-build-${{ github.run_number }}-${{ github.run_attempt }}" Scheduler.apk Scheduler.apk.sha256 Scheduler.apk.signing.txt --target "$GITHUB_SHA" --title "$TITLE" --notes "$NOTES"

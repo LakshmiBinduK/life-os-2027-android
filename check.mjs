@@ -1,7 +1,7 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import {webcrypto} from 'node:crypto';
 const els=new Map();let saved='',exported=null;const el=k=>{if(!els.has(k))els.set(k,{innerHTML:'',textContent:'',value:'',hidden:false,style:{},classList:{toggle(){}},showModal(){},close(){}});return els.get(k)};
 const ctx=vm.createContext({Android:{readState:()=>saved,writeState:s=>(saved=s,true),exportFile:(...a)=>{exported=a}},document:{querySelector:el,querySelectorAll:()=>[],body:el('body'),addEventListener(){}},window:{},navigator:{},crypto:webcrypto,console,setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,scrollTo(){},confirm:()=>true,URL,Blob,Date,Math,JSON,FormData});
-const root='app/src/main/assets/';vm.runInContext(fs.readFileSync(root+'data.js','utf8')+'\n'+fs.readFileSync(root+'app.js','utf8'),ctx);
+const root='app/src/main/assets/';vm.runInContext(fs.readFileSync(root+'data.js','utf8')+'\n'+fs.readFileSync(root+'vault.js','utf8')+'\n'+fs.readFileSync(root+'app.js','utf8'),ctx);
 const run=q=>vm.runInContext(q,ctx);
 assert.equal(run('state.tasks.length'),0);
 for(const page of ['home','day','week','month','quarter','year','career','fitness','family','finance','habits','journal','reports','settings']){run('go('+JSON.stringify(page)+')');assert.ok(el('#content').innerHTML.length>0,page);}
@@ -92,3 +92,11 @@ assert.equal(run('state.sessions.length'),before+1);
 assert.equal(run('state.timers.length'),0);
 assert.ok(!JSON.parse(saved).tasks.some(t=>t.id==="timed"));
 console.log("PASS: task card actions across views, no-duration tasks, real live progress, completion independence, persistence, overtime, confirmed deletion and timer history");
+
+let vaultTest=[{id:"f1",parent:"",kind:"folder",name:"Azure"},{id:"pdf1",parent:"f1",kind:"pdf",name:"Locks.pdf",size:1024},{id:"im",parent:"f1",kind:"image",name:"Visual.png",size:200},{id:"md",parent:"",kind:"markdown",name:"Async.md",size:30},{id:"doc",parent:"",kind:"docx",name:"C Sharp.docx",size:900}];
+ctx.Android.vaultList=()=>JSON.stringify(vaultTest);
+run('go("vault")');assert.ok(el('#content').innerHTML.includes("Knowledge Vault"));assert.ok(el('#content').innerHTML.includes("Async.md"));assert.ok(!el('#content').innerHTML.includes("Locks.pdf"));
+run('vaultAction("vault-folder","f1")');assert.ok(el('#content').innerHTML.includes("Locks.pdf"));assert.ok(el('#content').innerHTML.includes("Visual.png"));
+run('vaultAction("vault-type","docx")');assert.ok(el('#content').innerHTML.includes("C Sharp.docx"));assert.ok(!el('#content').innerHTML.includes("Locks.pdf"));
+assert.equal(run('vaultFiltered(vaultEntries(),"","locks","all")[0].id'),"pdf1");
+console.log("PASS: Vault navigation, nested folders, file types, search");

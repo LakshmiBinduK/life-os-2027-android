@@ -98,3 +98,14 @@ button.primary{background:linear-gradient(100deg,#7924d5,#a52ce7)}
 .duration-meter::-webkit-progress-value{background:var(--accent);border-radius:20px;transition:width .35s linear}
 .duration-meter::-moz-progress-bar{background:var(--accent);border-radius:20px}
 @media(max-width:680px){.task.scheduler-task-card{padding:8px 9px;gap:5px}.card-actions .card-icon{width:36px;height:36px;min-width:36px;min-height:36px}.task-card-body b{font-size:14px}.duration-caption{font-size:11px}}
+
+/* Knowledge Vault */
+.vault-banner{background:linear-gradient(120deg,#6a29ce,#b347e6);color:white;border-radius:18px;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.vault-banner h2{margin:0 0 7px;font-size:25px}.vault-banner p{margin:0;font-size:14px;color:#f6e9ff}.vault-banner-icon{font-size:42px}
+.vault-toolbar,.vault-filters,.vault-path{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.vault-filters{gap:5px}.vault-filters button{white-space:nowrap}.vault-search{margin:12px 0}.vault-search input{min-width:0;flex:1}.vault-path button{max-width:100%;overflow-wrap:anywhere;padding:5px}.vault-list{margin-bottom:12px}
+.vault-list h2{margin:0}.vault-item{display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line);padding:9px 0}.vault-item:last-child{border:0}
+.vault-item-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;background:transparent;color:var(--ink);padding:4px 0}.vault-item-open strong,.vault-item-open .muted{display:block;overflow-wrap:anywhere}.vault-item-open strong{font-size:14px}
+.vault-icon{width:43px;height:43px;background:var(--accent2);display:grid;place-items:center;border-radius:11px;font-size:23px;flex-shrink:0}.vault-pdf{background:#ffe7eb}.vault-docx{background:#e0eeff}.vault-image{background:#dff7f1}.vault-markdown{background:#fff0d6}.vault-item-actions{display:flex;gap:4px;flex-shrink:0}.vault-item-actions button{width:33px;min-height:36px;padding:4px;font-size:17px}
+.vault-empty div{font-size:40px}.vault-empty p{margin:8px 0 0}
+@media(max-width:400px){.vault-item{flex-wrap:wrap}.vault-item-open{flex-basis:100%}.vault-item-actions{margin-left:auto}.vault-banner{padding:15px}.vault-filters button{font-size:12px;padding:6px}}
