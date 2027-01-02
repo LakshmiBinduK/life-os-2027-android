@@ -32,3 +32,6 @@ Multi-year planning: select any valid calendar date and change the planning year
 - Recurrence options now include yearly schedules, custom intervals in days/weeks/months, and individually selected dates through the calendar date picker.
 - Selected-date recurrence creates task occurrences on the chosen dates and keeps them linked as a series for later edits.
 - Existing alarms, independent timers, drag-to-prioritise, multi-year date navigation and local backup/import remain supported.
+
+
+Android APK builds are verified with the repository's scheduler logic checks.
