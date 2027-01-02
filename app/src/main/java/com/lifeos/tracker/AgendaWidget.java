@@ -19,7 +19,7 @@ public final class AgendaWidget extends AppWidgetProvider {
     static void update(Context c,AppWidgetManager m,int id){
         RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);
         ArrayList<JSONObject> tasks=Store.today(c);long completed=tasks.stream().filter(t->"Completed".equals(t.optString("status"))).count();
-        v.setTextViewText(R.id.widget_header,"Life OS · "+LocalDate.now().format(DateTimeFormatter.ofPattern("EEE, d MMM")));
+        v.setTextViewText(R.id.widget_header,"Scheduler · "+LocalDate.now().format(DateTimeFormatter.ofPattern("EEE, d MMM")));
         v.setTextViewText(R.id.widget_summary,completed+" / "+tasks.size()+" completed");
         v.setOnClickPendingIntent(R.id.widget_header,PendingIntent.getActivity(c,0,new Intent(c,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
         Intent service=new Intent(c,AgendaService.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id);
