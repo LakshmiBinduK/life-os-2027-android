@@ -3,3 +3,14 @@
 .priority-card{position:relative;border:1px solid var(--line);border-radius:12px;padding:10px; margin:8px 0;background:var(--card);box-shadow:0 2px 7px #19214409}.drag-handle{background:transparent;color:var(--muted);touch-action:none;cursor:grab;min-width:28px;padding:6px 3px;flex-shrink:0;font-size:23px;letter-spacing:-4px}.dragging{opacity:.55;outline:2px dashed var(--accent)}.drop-before{border-top:4px solid var(--accent)}.drop-after{border-bottom:4px solid var(--accent)}.task-meta{display:flex!important;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}.priority-label,.alarm-label{font-size:11px;font-weight:700;padding:3px 7px;border-radius:9px;background:var(--accent2);color:var(--accent)}.priority-label.high{background:#ffe4e4;color:#ad2334}.priority-label.low{background:#e4f3ed;color:#126c52}.alarm-label{background:#fff0d6;color:#8b5200}.task-controls{flex-wrap:wrap;justify-content:flex-end;max-width:125px}.alarm-button{color:#9c5d08;background:#fff0d6}.drag-help{font-size:12px}@media(max-width:680px){.task-controls{max-width:76px;gap:4px}.task-controls button{min-height:32px}.priority-card{padding:8px 5px;gap:5px}.drag-handle{min-width:22px;font-size:20px}.task-meta{gap:3px}}
 
 .year-controls{flex-wrap:wrap;align-items:center;margin-bottom:12px}.year-controls label{margin:0;font-weight:700}.year-controls input{width:94px;min-width:82px;font-weight:750}.year-controls button{white-space:nowrap}.year-controls button:first-child,.year-controls button:nth-child(4){font-size:19px;min-width:34px}
+
+.header-title{display:flex;align-items:center;gap:12px}.menu-button,.drawer-close{display:none}.drawer-close{margin-left:auto;min-width:36px;padding:6px}.brand-copy{min-width:0}
+@media(max-width:680px){
+ .header-title{gap:9px}.menu-button{display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:42px}
+ #mobile{display:none!important}
+ body.drawer-open{overflow:hidden}
+ body.drawer-open::before{content:"";position:fixed;inset:0;background:#07132699;z-index:10}
+ body.drawer-open aside{display:flex;position:fixed;z-index:11;inset:0 auto 0 0;width:min(84vw,310px);height:100dvh;padding:14px;box-shadow:12px 0 36px #0004}
+ body.drawer-open aside .drawer-close{display:inline-flex;align-items:center;justify-content:center}
+ body.drawer-open aside nav{overflow:auto}
+}
