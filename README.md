@@ -25,3 +25,10 @@ Multi-year planning: select any valid calendar date and change the planning year
 - Renamed the Android app and home-screen widget to Scheduler.
 - Added category management: create, rename, recolour and delete categories. Deletion safely reassigns linked tasks, goals, records and sessions.
 - Multiple independent task timers can run simultaneously. Each timer can be paused, resumed and saved separately; existing single-timer state migrates automatically.
+
+## Version 1.3
+- Daily-first Scheduler home with selected-date agenda, completion summary, priority count and upcoming tasks.
+- Mobile navigation drawer; desktop navigation remains a persistent sidebar.
+- Recurrence options now include yearly schedules, custom intervals in days/weeks/months, and individually selected dates through the calendar date picker.
+- Selected-date recurrence creates task occurrences on the chosen dates and keeps them linked as a series for later edits.
+- Existing alarms, independent timers, drag-to-prioritise, multi-year date navigation and local backup/import remain supported.
