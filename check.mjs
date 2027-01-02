@@ -45,3 +45,10 @@ console.log("PASS: multi-year date selection, leap years, cross-year navigation 
 run('state.categories={...C};state.tasks.push({id:"cat-task",category:"Fitness"});state.goals.push({id:"cat-goal",category:"Fitness"});state.records.push({id:"cat-record",category:"Fitness"});state.sessions.push({id:"cat-session",category:"Fitness"});state.timers.push({id:"cat-timer",category:"Fitness"});C.Fitness="#000000";state.categories={...C}');
 assert.equal(run('Object.keys(C).includes("Fitness")'),true);
 console.log("PASS: Scheduler category persistence and independent concurrent task timers");
+
+assert.equal(run('makeOccurrences({id:"custom",date:"2027-01-02"},"Selected dates","", "2027-01-05, 2027-02-10\\n2028-01-02").map(t=>t.date).join(",")'),"2027-01-02,2027-01-05,2027-02-10,2028-01-02");
+assert.equal(run('makeOccurrences({id:"yearly",date:"2027-02-10"},"Yearly","2029-12-31").map(t=>t.date).join(",")'),"2027-02-10,2028-02-10,2029-02-10");
+assert.equal(run('makeOccurrences({id:"interval",date:"2027-01-01"},"Custom interval","2027-01-08","",2,"Days").map(t=>t.date).join(",")'),"2027-01-01,2027-01-03,2027-01-05,2027-01-07");
+assert.equal(run('makeOccurrences({id:"weekly-interval",date:"2027-01-01"},"Custom interval","2027-01-20","",2,"Weeks").map(t=>t.date).join(",")'),"2027-01-01,2027-01-15");
+assert.throws(()=>run('makeOccurrences({id:"bad-dates",date:"2027-01-01"},"Selected dates","", "2027-01-02,not-a-date")'));
+console.log("PASS: selected calendar dates, yearly recurrence, custom day/week intervals and invalid-date rejection");
