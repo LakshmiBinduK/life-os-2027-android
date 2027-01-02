@@ -5,8 +5,8 @@ const root='app/src/main/assets/';vm.runInContext(fs.readFileSync(root+'data.js'
 const run=q=>vm.runInContext(q,ctx);
 assert.equal(run('state.tasks.length'),0);
 for(const page of ['home','day','week','month','quarter','year','career','fitness','family','finance','habits','journal','reports','settings']){run('go('+JSON.stringify(page)+')');assert.ok(el('#content').innerHTML.length>0,page);}
-run('state.tasks.push({id:"test",date:"2027-01-01",title:"Demo",category:"Fitness",time:"09:00",minutes:30,status:"Pending",reminder:"Yes"},{id:"test2",date:"2027-01-01",title:"Demo 2",category:"Career",time:"10:00",minutes:30,status:"Pending"});change();timer(task("test"));state.timer.started=Date.now()-60000;stop()');
-assert.ok(run('state.sessions[0].durationMs')>=60000);assert.equal(run('state.timer'),null);assert.equal(run('state.sessions.length'),1);
+run('state.tasks.push({id:"test",date:"2027-01-01",title:"Demo",category:"Fitness",time:"09:00",minutes:30,status:"Pending",reminder:"Yes"},{id:"test2",date:"2027-01-01",title:"Demo 2",category:"Career",time:"10:00",minutes:30,status:"Pending"});change();timer(task("test"));timer(task("test2"));state.timers.forEach(t=>t.started=Date.now()-60000);stop(state.timers[0].id)');
+assert.ok(run('state.sessions[0].durationMs')>=60000);assert.equal(run('state.timers.length'),1);run('stop(state.timers[0].id)');assert.equal(run('state.timers.length'),0);assert.equal(run('state.sessions.length'),2);
 let external=JSON.parse(saved);external.tasks[0].status='Completed';saved=JSON.stringify(external);run('nativeRefresh()');assert.equal(run('task("test").status'),'Completed');
 assert.equal(run('valid({schemaVersion:1,tasks:[{id:"x",title:"Test",date:"2027-01-01",category:"Career"}],goals:[]}).tasks.length'),1);
 run('getFile("plan.json","{}","application/json")');assert.equal(exported[0],'plan.json');
@@ -42,7 +42,7 @@ run('setYear(2027)');assert.ok(el("#content").innerHTML.includes("GOAL 2027 ONLY
 for(const y of [2026,2027,2032]){run('setDate("'+y+'-12-30")');for(const page of ['home','day','week','month','quarter','year','career','fitness','family','finance','habits','journal','reports','settings']){run('go('+JSON.stringify(page)+')');assert.ok(el("#content").innerHTML.length>0,page+" "+y);assert.ok(!el("#content").innerHTML.includes('min="2027-01-01"'));}}
 console.log("PASS: multi-year date selection, leap years, cross-year navigation and recurrence, imports, year-specific goals, reviews and 14 views across years");
 
-run('state.categories={...C};state.tasks.push({id:"cat-task",category:"Fitness"});state.goals.push({id:"cat-goal",category:"Fitness"});state.records.push({id:"cat-record",category:"Fitness"});state.sessions.push({id:"cat-session",category:"Fitness"});state.timer={taskId:"cat-task",category:"Fitness",started:null,acc:0};C.Fitness="#000000";state.categories={...C}');
+run('state.categories={...C};state.tasks.push({id:"cat-task",category:"Fitness"});state.goals.push({id:"cat-goal",category:"Fitness"});state.records.push({id:"cat-record",category:"Fitness"});state.sessions.push({id:"cat-session",category:"Fitness"});state.timers.push({id:"cat-timer",category:"Fitness"});C.Fitness="#000000";state.categories={...C}');
 assert.equal(run('Object.keys(C).includes("Fitness")'),true);
 console.log("PASS: Scheduler category persistence and independent concurrent task timers");
 
