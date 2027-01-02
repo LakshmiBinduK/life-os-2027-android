@@ -22,8 +22,8 @@ try{state=JSON.parse(Android.readState()||"null")||seed();}catch{state=seed();}
 function normalizeState(){if(!state.categories||typeof state.categories!=="object"||Array.isArray(state.categories))state.categories={...C};for(const k of Object.keys(C))delete C[k];for(const [k,v] of Object.entries(state.categories))if(k&&typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v))C[k]=v;if(!Object.keys(C).length){Object.assign(C,{Career:"#6756df",Architecture:"#2476d4",AI:"#a045be",Leadership:"#cf8a17",Fitness:"#169a76",Finance:"#e09127",Family:"#d64d86",Habits:"#0899a3",Wellbeing:"#7283b7"});state.categories={...C};}state.timers=Array.isArray(state.timers)?state.timers:(state.timer?[state.timer]:[]);delete state.timer;}
 normalizeState();
 function status(v){$("#sync").textContent=v}function toast(v){let x=$("#toast");x.textContent=v;x.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>x.style.display="none",3500)}
-function saveLocal(){try{if(!Android.writeState(JSON.stringify(state)))throw Error("Save failed");status("Saved on device");}catch{toast("Device storage error; export a backup.");}}
-function change(){state.modifiedAt=Date.now();saveLocal();draw();}
+function saveLocal(){try{if(!Android.writeState(JSON.stringify(state)))throw Error("Save failed");status("Saved on device");return true;}catch(e){status("Save failed");toast("Could not save changes to this device. Please export a backup and try again.");return false;}}
+function change(){state.modifiedAt=Date.now();const saved=saveLocal();draw();return saved;}
 function sync(){status("Saved on device");}
 function nativeRefresh(){try{let s=JSON.parse(Android.readState()||"null");if(s){state=s;normalizeState();draw();status("Saved on device");}}catch{}}
 const tasks=(a,b=a)=>state.tasks.filter(t=>t.date>=a&&t.date<=b), task=id=>state.tasks.find(t=>t.id===id);
