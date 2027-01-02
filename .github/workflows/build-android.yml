@@ -35,16 +35,16 @@ jobs:
       - name: Verify APK signature
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Life-OS-2027.apk
-          sha256sum Life-OS-2027.apk > Life-OS-2027.apk.sha256
+          cp app/build/outputs/apk/debug/app-debug.apk Scheduler.apk
+          sha256sum Scheduler.apk > Scheduler.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Life-OS-2027-APK
+          name: Scheduler-APK
           path: |
-            Life-OS-2027.apk
-            Life-OS-2027.apk.sha256
+            Scheduler.apk
+            Scheduler.apk.sha256
       - name: Publish installable testing APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "android-build-${{ github.run_number }}-${{ github.run_attempt }}" Life-OS-2027.apk Life-OS-2027.apk.sha256 --target "$GITHUB_SHA" --title "Life OS 2027 Android build ${{ github.run_number }}" --notes "Debug-signed APK for personal testing. Back up your data before reinstalling. No personal plan is bundled."
+          gh release create "android-build-${{ github.run_number }}-${{ github.run_attempt }}" Scheduler.apk Scheduler.apk.sha256 --target "$GITHUB_SHA" --title "Scheduler Android build ${{ github.run_number }}" --notes "Debug-signed APK for personal testing. Back up your data before reinstalling. No personal plan is bundled."
